@@ -45,16 +45,16 @@ h1{margin:4px 0 12px;font-size:20px;text-align:center;letter-spacing:.08em}
 .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--gap,3px)}
 .wd{text-align:center;font-size:12px;font-weight:700;padding:4px 0;color:var(--sub)}
 .wd:first-child{color:var(--sunday)}.wd:last-child{color:var(--sat)}
-.c{aspect-ratio:1/1.28;border-radius:var(--cr,10px);border:var(--cb,1px solid transparent);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3px 0 2px;cursor:pointer;background:var(--cell);user-select:none}
+.c{aspect-ratio:1/.9;border-radius:var(--cr,10px);border:var(--cb,1px solid transparent);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2px 0 1px;cursor:pointer;background:var(--cell);user-select:none;overflow:hidden}
 .c,.btns button,.mh button{touch-action:manipulation}
 .c{position:relative}
 .c.e{visibility:hidden}
 .c.f{opacity:.45;cursor:default}
 .c.l{cursor:default}
 .c.t{outline:2.5px solid var(--today);outline-offset:-1px}
-.c .d{font-size:10px;color:var(--sub);line-height:1}
-.c .m{font-size:22px;line-height:1;height:38px;display:flex;align-items:center;justify-content:center}
-.c .k{font-size:11px;font-weight:700;line-height:1;min-height:11px}
+.c .d{font-size:9px;color:var(--sub);line-height:1;position:relative;z-index:1}
+.c .m{position:absolute;inset:0;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:0}
+.c .k{font-size:10px;font-weight:700;line-height:1;min-height:10px;position:relative;z-index:1;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
 .c.n .m{color:var(--sun)}.c.n{background:var(--cellN,var(--cell))}
 .c.d2 .m{color:var(--cup)}.c.d2{background:var(--cellD,var(--cell))}
 .c.n .k{color:var(--sun)}.c.d2 .k{color:var(--cup)}
@@ -73,17 +73,18 @@ h1{margin:4px 0 12px;font-size:20px;text-align:center;letter-spacing:.08em}
 /* ---------- A: 朝焼けポップ ---------- */
 [data-theme=A]{--bg:#FFF4E0;--card:#fff;--ink:#4A3426;--sub:#A38B79;--accent:#FF7A59;--onaccent:#fff;--tabbg:#FFE3B8;--tabink:#8A5A2B;--sun:#FF9F1C;--cup:#7C5CD6;--onsun:#fff;--oncup:#fff;--sunday:#F0566B;--sat:#3F8EF0;--cell:#fff;--cellN:#FFF3D6;--cellD:#EFE9FF;--today:#FF7A59;--shadow:0 6px 18px rgba(255,150,70,.18)}
 .sA{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.sA>div{border-radius:18px;padding:12px 14px;position:relative;overflow:hidden;box-shadow:0 4px 12px rgba(19,181,166,.10)}
-.sA .big{font-size:34px;margin-top:4px}
+.sA>div{border-radius:16px;padding:8px 12px;position:relative;overflow:hidden;box-shadow:0 4px 12px rgba(19,181,166,.10)}
+.sA .big{font-size:27px;margin-top:2px}
 .sA .s1{background:#FFF1CC;color:#A06E00}
 .sA .s2{background:#FFE3E8;color:#D6455D}
 .sA .s3{background:#D6F5EE;color:#0F7F76}
 .sA .s4{background:#E6E2FB;color:#5B47C0}
 .sA .s4{cursor:pointer}
 .sA .gn{font-weight:500;font-size:11px;opacity:.85}
-.sA .gg{height:8px;border-radius:99px;background:rgba(91,71,192,.15);margin-top:8px;overflow:hidden}
+.sA .gg{height:6px;border-radius:99px;background:rgba(91,71,192,.15);margin-top:4px;overflow:hidden}
 .sA .gg i{display:block;height:100%;border-radius:99px;background:#7C5CD6}
-.sA .gp{font-size:11px;font-weight:700;margin-top:3px}
+.sA .gp{font-size:10px;font-weight:700;margin-top:2px}
+.sA .tg{font-size:9px;background:rgba(91,71,192,.16);border-radius:4px;padding:1px 4px;margin-right:3px}
 .head{position:relative}
 .gear{position:absolute;right:2px;top:50%;transform:translateY(-50%);border:0;background:rgba(19,181,166,.16);color:#0F6F73;width:38px;height:38px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .gear svg{width:21px;height:21px}
@@ -204,7 +205,7 @@ function stats(c){
     '<div class="s1"><div class="lab">連続ノー酒</div><div class="big">'+c.streak+'<small>日</small></div><span class="bg">'+ic('sun')+'</span></div>'+
     '<div class="s2"><div class="lab">これまでのノー酒</div><div class="big">'+c.pct+'<small>%</small></div><span class="bg">'+ic('sun')+'</span></div>'+
     '<div class="s3"><div class="lab">しらふプラス</div><div class="big">'+c.hours.toLocaleString()+'<small>時間</small></div><div class="gp">'+dec(c.hours/24)+'日分 ・ '+dec(c.hours/24/7)+'週間分</div><span class="bg">⏰</span></div>'+
-    '<div class="s4" data-goal="1"><div class="lab">お金プラス'+(S.goal?'<span class="gn"> ・'+esc(S.goal.name)+'</span>':'')+'</div><div class="big" style="font-size:28px">'+yen(c.yen)+'</div>'+
+    '<div class="s4" data-goal="1"><div class="lab">お金プラス'+(S.goal?'<span class="gn"> ・<span class="tg">目標</span>'+esc(S.goal.name)+'</span>':'')+'</div><div class="big" style="font-size:23px">'+yen(c.yen)+'</div>'+
       (S.goal&&S.goal.amt>0?(function(){var p=Math.min(100,Math.floor(c.yen/S.goal.amt*100));return '<div class="gg"><i style="width:'+p+'%"></i></div><div class="gp">'+(p>=100?'達成！':p+'% / '+yen(S.goal.amt))+'</div>'})():'')+
       '<span class="bg">💰</span></div></div>';
   if(theme==='B'){
@@ -236,7 +237,7 @@ function calendar(){
   for(var d=1;d<=dim;d++){
     var key=view.y+'-'+pad(view.m+1)+'-'+pad(d),st=S.days[key],cls='c',m='',k='';
     if(key>T)cls+=' f u';
-    else if(st==='n'){cls+=' n';var px=Math.round(8+(Math.min(Math.max(rm[key],1),100)-1)/99*30);m='<span style="font-size:'+px+'px;display:flex">'+ic('sun')+'</span>';k=rm[key]}
+    else if(st==='n'){cls+=' n';var px=Math.round(7+Math.sqrt((Math.min(Math.max(rm[key],1),100)-1)/99)*33);m='<span style="font-size:'+px+'px;display:flex">'+ic('sun')+'</span>';k=rm[key]}
     else if(st==='d'){cls+=' d2';m=ic('cup');k=0}
     else cls+=' u';
     if(key<LIM)cls+=' l';
