@@ -84,6 +84,9 @@ h1{margin:4px 0 12px;font-size:20px;text-align:center;letter-spacing:.08em}
 .sA .gg{height:8px;border-radius:99px;background:rgba(91,71,192,.15);margin-top:8px;overflow:hidden}
 .sA .gg i{display:block;height:100%;border-radius:99px;background:#7C5CD6}
 .sA .gp{font-size:11px;font-weight:700;margin-top:3px}
+.head{position:relative}
+.gear{position:absolute;right:2px;top:50%;transform:translateY(-50%);border:0;background:rgba(19,181,166,.16);color:#0F6F73;width:38px;height:38px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.gear svg{width:21px;height:21px}
 .ov{position:fixed;inset:0;background:rgba(15,76,92,.35);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
 .mb{background:#fff;border-radius:20px;padding:18px;width:100%;max-width:340px;box-shadow:0 12px 30px rgba(0,0,0,.2)}
 .mt{font-weight:800;font-size:16px;margin-bottom:10px}
@@ -135,7 +138,7 @@ h1{margin:4px 0 12px;font-size:20px;text-align:center;letter-spacing:.08em}
 
 <script>
 (function(){
-var KEY='nosake-v2',TKEY='nosake-theme';
+var KEY='nosake-v3',TKEY='nosake-theme';
 var $app=document.getElementById('app');
 var W=['日','月','火','水','木','金','土'];
 function pad(n){return n<10?'0'+n:''+n}
@@ -149,12 +152,11 @@ try{S=JSON.parse(localStorage.getItem(KEY));theme=localStorage.getItem(TKEY)||'A
 theme='D';
 var FONTS=[['Zen Maru Gothic','ぜんまる'],['M PLUS Rounded 1c','エムプラス'],['Kosugi Maru','こすぎまる'],['Mochiy Pop One','もちよポップ']],font=FONTS[0][0];
 function seed(){
-  var s={days:{}},st=new Date(today);st.setDate(st.getDate()-130);s.start=ymd(st);
-  for(var i=0;i<130;i++){
-    var d=new Date(st);d.setDate(d.getDate()+i);
-    var drink=i<50?((i*7+3)%11<4):(i<85?((i*5)%9===0):false);
-    s.days[ymd(d)]=drink?'d':'n';
-  }
+  var s={start:'2026-11-16',days:{}};
+  function run(a,b,v){var d=parse(a),e=parse(b);while(d<=e){s.days[ymd(d)]=v;d.setDate(d.getDate()+1)}}
+  run('2026-11-16','2026-11-22','n');
+  s.days['2026-11-23']='d';
+  run('2026-11-24','2026-12-08','n');
   return s;
 }
 if(!S||!S.days){S=seed();save()}
@@ -179,7 +181,13 @@ function runMap(){
 }
 function ic(id){return '<svg class="ic"><use href="#i-'+id+'"/></svg>'}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-var modal=false;
+var modal=false,sstate=0;
+function settingsHtml(){
+  if(!sstate)return '';
+  var b=sstate===1?'<div class="mt">設定</div><div class="mbtn"><button data-sask="1" class="del">記録をリセット</button></div><div class="mbtn"><button data-sclose="1" class="cl">閉じる</button></div>'
+    :'<div class="mt">記録をリセット</div><div style="font-size:13px;line-height:1.6">これまでの記録をすべて消します。元には戻せません。</div><div class="mbtn"><button data-reset="1" class="del">消す</button><button data-sclose="1" class="cl">やめる</button></div>';
+  return '<div class="ov" data-sclose="1"><div class="mb">'+b+'</div></div>';
+}
 function modalHtml(){
   if(!modal)return '';
   var g=S.goal||{name:'',amt:''};
@@ -244,7 +252,7 @@ function render(){
   var tabs='';
   var btns='<div class="btns"><button class="bn" data-set="n">'+ic('sun')+'今日はノー酒</button><button class="bd" data-set="d">'+ic('cup')+'飲んだ</button></div>';
   $app.setAttribute('data-theme',theme);
-  $app.innerHTML=tabs+'<h1>ノー酒カレンダー</h1>'+(A?stats(c)+calendar():calendar()+stats(c))+btns+'<div class="foot"><button data-reset="1">記録をリセット</button></div>'+modalHtml();
+  $app.innerHTML=tabs+'<div class="head"><h1>ノー酒カレンダー</h1><button class="gear" data-sopen="1" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>'+(A?stats(c)+calendar():calendar()+stats(c))+btns+modalHtml()+settingsHtml();
 }
 
 var down=null;
@@ -252,9 +260,12 @@ $app.addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY}})
 $app.addEventListener('pointerup',function(e){
   if(!down||Math.abs(e.clientX-down.x)>12||Math.abs(e.clientY-down.y)>12){down=null;return}
   down=null;
-  var t=e.target.closest('[data-gsave],[data-gdel],[data-gclose],[data-goal],[data-nav],[data-date],[data-set],[data-reset]');
+  var t=e.target.closest('[data-sopen],[data-sask],[data-sclose],[data-gsave],[data-gdel],[data-gclose],[data-goal],[data-nav],[data-date],[data-set],[data-reset]');
   if(!t)return;
-  if(t.dataset.goal){modal=true}
+  if(t.dataset.sopen){sstate=1}
+  else if(t.dataset.sask){sstate=2}
+  else if(t.dataset.sclose){if(t.classList.contains('ov')&&e.target!==t)return;sstate=0}
+  else if(t.dataset.goal){modal=true}
   else if(t.dataset.gsave){
     var nm=document.getElementById('gname').value.trim(),am=parseInt(document.getElementById('gamt').value,10);
     if(nm&&am>0){S.goal={name:nm,amt:am};save();modal=false}else return;
@@ -270,7 +281,7 @@ $app.addEventListener('pointerup',function(e){
     if(k<S.start)S.start=k;save();
   }
   else if(t.dataset.set){S.days[T]=t.dataset.set;save()}
-  else if(t.dataset.reset){S={days:{},start:T};save()}
+  else if(t.dataset.reset){S={days:{},start:T};save();sstate=0}
   render();
 });
 render();
