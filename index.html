@@ -106,6 +106,12 @@ h1{margin:4px 0 12px;font-size:20px;text-align:center;letter-spacing:.08em}
 [data-mode=q] h1{font-size:17px;padding:0 92px}
 .gear.sqb{right:48px}
 .gear.savb{right:auto;left:2px}
+.cal{position:relative}
+.bnr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#FFF6D8;outline:3px solid #FFB400;border-radius:22px;padding:14px 24px;text-align:center;z-index:5;pointer-events:none;white-space:nowrap}
+.bnr .l1{font-size:36px;font-weight:800;color:#A06E00;line-height:1.25}
+.bnr .l2{font-size:27px;font-weight:800;color:#5B47C0;line-height:1.3}
+[data-mode=q] .bnr{background:#D6F5EE;outline-color:#13B5A6}
+[data-mode=q] .bnr .l1,[data-mode=q] .bnr .l2{color:#0F7F76}
 .c.q .k{color:#0F7F76}
 [data-mode=q] .btns .bn{background:#13B5A6}
 .head{position:relative}
@@ -297,11 +303,16 @@ function calendar(){
     if(key===T)cls+=' t';
     h+='<div class="'+cls+'" data-date="'+key+'"><span class="d">'+pad(d)+'</span><span class="m">'+m+'</span><span class="k">'+k+'</span>'+'</div>';
   }
-  return h+'</div></div>';
+  return h+'</div>'+bannerHtml()+'</div>';
 }
 
 
-var shot=null;
+var shot=null,bnOn=false;
+function bannerHtml(){
+  if(!bnOn)return '';
+  var c=calc();
+  return '<div class="bnr"><div class="l1">連続'+c.streak+'日！</div>'+(mode==='q'?'<div class="l2">これまで'+c.n+'日！</div>':'<div class="l2">'+c.yen.toLocaleString('ja-JP')+'円たまった！</div>')+'</div>';
+}
 function shotHtml(){
   if(!shot)return '';
   return '<div class="ov" data-shclose="1"><div class="mb" style="max-width:380px;padding:10px"><img src="'+shot+'" alt="" style="width:100%;display:block;border-radius:12px"><div class="mbtn"><button data-shclose="1" class="cl">閉じる</button></div></div></div>';
@@ -316,7 +327,7 @@ function rrect(g,x,y,w,h,r){
   g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();
 }
 function savePic(){
-  var app=document.getElementById('app'),cal=app.querySelector('.cal');if(!cal)return;
+  var app=document.getElementById('app'),cal=app.querySelector('.cal');if(!cal){bnOn=false;return}
   var ready=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
   ready.then(function(){
     var ar=app.getBoundingClientRect(),cr=cal.getBoundingClientRect();
@@ -385,9 +396,12 @@ function savePic(){
     return chain.then(function(){
       g.restore();
       var url=cv.toDataURL('image/png');
+      setTimeout(function(){bnOn=false;render()},2500);
       cv.toBlob(function(b){
         var f=null;try{f=new File([b],(mode==='q'?'squat-calendar':'nosake-calendar')+'.png',{type:'image/png'})}catch(e){}
         var show=function(){shot=url;render()};
+        if(/Android/i.test(navigator.userAgent)&&window.top===window){
+          var al=document.createElement('a');al.href=URL.createObjectURL(b);al.download=f?f.name:'calendar.png';document.body.appendChild(al);al.click();al.remove();return}
         if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
           try{navigator.share({files:[f]}).catch(function(err){if(!err||err.name!=='AbortError')show()})}catch(e){show()}
         }else show();
@@ -413,7 +427,7 @@ $app.addEventListener('pointerup',function(e){
   var t=e.target.closest('[data-save],[data-shclose],[data-st],[data-esave],[data-ex],[data-edel],[data-eclose],[data-mode],[data-sopen],[data-sask],[data-sclose],[data-gsave],[data-gdel],[data-gclose],[data-goal],[data-nav],[data-date],[data-set],[data-reset]');
   if(!t)return;
   if(t.dataset.mode){mode=mode==='q'?'n':'q';save()}
-  else if(t.dataset.save){savePic();return}
+  else if(t.dataset.save){bnOn=true;render();requestAnimationFrame(function(){requestAnimationFrame(savePic)});return}
   else if(t.dataset.shclose){if(t.classList.contains('ov')&&e.target!==t)return;shot=null}
   else if(t.dataset.st){var f=t.dataset.st.charAt(0),dl=t.dataset.st.indexOf('-')>0?-10:10;ev[f]=Math.max(0,ev[f]+dl)}
   else if(t.dataset.esave){
