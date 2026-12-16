@@ -106,12 +106,12 @@ h1{margin:4px 0 12px;font-size:20px;text-align:center;letter-spacing:.08em}
 [data-mode=q] h1{font-size:17px;padding:0 92px}
 .gear.sqb{right:48px}
 .gear.savb{right:auto;left:2px}
+.gr{display:block;margin-top:5px;border:0;border-radius:8px;background:#7C5CD6;color:#fff;font:800 11px var(--font);padding:5px 10px;cursor:pointer}
+.hist{margin-top:14px;background:#fff;border-radius:16px;padding:8px 14px;box-shadow:0 4px 12px rgba(19,181,166,.10)}
+.hist .hr{font-size:14px;font-weight:700;color:#5B47C0;padding:6px 0;border-bottom:1px solid #EEE9FB}
+.hist .hr:last-child{border-bottom:0}
+.hist .hs{color:#FFB400;margin-right:6px}
 .cal{position:relative}
-.bnr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#FFF6D8;outline:3px solid #FFB400;border-radius:22px;padding:14px 24px;text-align:center;z-index:5;pointer-events:none;white-space:nowrap}
-.bnr .l1{font-size:36px;font-weight:800;color:#A06E00;line-height:1.25}
-.bnr .l2{font-size:27px;font-weight:800;color:#5B47C0;line-height:1.3}
-[data-mode=q] .bnr{background:#D6F5EE;outline-color:#13B5A6}
-[data-mode=q] .bnr .l1,[data-mode=q] .bnr .l2{color:#0F7F76}
 .c.q .k{color:#0F7F76}
 [data-mode=q] .btns .bn{background:#13B5A6}
 .head{position:relative}
@@ -214,7 +214,7 @@ function calc(){
   var s=0,c=new Date(today);
   if(!C.days[ymd(c)])c.setDate(c.getDate()-1);
   while(C.days[ymd(c)]===good){s++;c.setDate(c.getDate()-1)}
-  return {n:n,d:d,pct:(n+d)?Math.round(n/(n+d)*100):0,streak:s,hours:n*3,yen:n*400};
+  return {n:n,d:d,pct:(n+d)?Math.round(n/(n+d)*100):0,streak:s,hours:n*3,yen:Math.max(0,n-(C.base||0))*400};
 }
 function runMap(){
   var C=cur(),good=mode==='q'?'y':'n',keys=Object.keys(C.days).sort(),m={},prev=null,r=0;
@@ -262,7 +262,7 @@ function stats(c){
     '<div class="s2"><div class="lab">これまでのノー酒</div><div class="big">'+c.pct+'<small>%</small></div><span class="bg">'+ic('sun')+'</span></div>'+
     '<div class="s3"><div class="lab">しらふプラス</div><div class="big">'+c.hours.toLocaleString()+'<small>時間</small></div><div class="gp">'+dec(c.hours/24)+'日分 ・ '+dec(c.hours/24/7)+'週間分</div><span class="bg">⏰</span></div>'+
     '<div class="s4" data-goal="1"><div class="lab">お金プラス'+(S.goal?'<span class="gn"> ・<span class="tg">目標</span>'+esc(S.goal.name)+'</span>':'')+'</div><div class="big" style="font-size:23px">'+yen(c.yen)+'</div>'+
-      (S.goal&&S.goal.amt>0?(function(){var p=Math.min(100,Math.floor(c.yen/S.goal.amt*100));return '<div class="gg"><i style="width:'+p+'%"></i></div><div class="gp">'+(p>=100?'達成！':p+'% / '+yen(S.goal.amt))+'</div>'})():'')+
+      (S.goal&&S.goal.amt>0?(function(){var p=Math.min(100,Math.floor(c.yen/S.goal.amt*100));return '<div class="gg"><i style="width:'+p+'%"></i></div><div class="gp">'+(p>=100?'達成！':p+'% / '+yen(S.goal.amt))+'</div>'+(p>=100?'<button class="gr" data-greset="1">目標達成リセット</button>':'')})():'')+
       '<span class="bg">💰</span></div></div>';
   if(theme==='B'){
     var R=84,L=2*Math.PI*R,o=L*(1-c.pct/100);
@@ -303,15 +303,14 @@ function calendar(){
     if(key===T)cls+=' t';
     h+='<div class="'+cls+'" data-date="'+key+'"><span class="d">'+pad(d)+'</span><span class="m">'+m+'</span><span class="k">'+k+'</span>'+'</div>';
   }
-  return h+'</div>'+bannerHtml()+'</div>';
+  return h+'</div></div>';
 }
 
 
-var shot=null,bnOn=false;
-function bannerHtml(){
-  if(!bnOn)return '';
-  var c=calc();
-  return '<div class="bnr"><div class="l1">連続'+c.streak+'日！</div>'+(mode==='q'?'<div class="l2">これまで'+c.n+'日！</div>':'<div class="l2">'+c.yen.toLocaleString('ja-JP')+'円たまった！</div>')+'</div>';
+var shot=null;
+function histHtml(){
+  if(mode==='q'||!S.hist||!S.hist.length)return '';
+  return '<div class="hist">'+S.hist.map(function(h){var d=parse(h.d);return '<div class="hr"><span class="hs">★</span>'+(d.getMonth()+1)+'月'+d.getDate()+'日　'+esc(h.name)+'達成！</div>'}).join('')+'</div>';
 }
 function shotHtml(){
   if(!shot)return '';
@@ -327,7 +326,7 @@ function rrect(g,x,y,w,h,r){
   g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();
 }
 function savePic(){
-  var app=document.getElementById('app'),cal=app.querySelector('.cal');if(!cal){bnOn=false;return}
+  var app=document.getElementById('app'),cal=app.querySelector('.cal');if(!cal)return
   var ready=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
   ready.then(function(){
     var ar=app.getBoundingClientRect(),cr=cal.getBoundingClientRect();
@@ -396,7 +395,6 @@ function savePic(){
     return chain.then(function(){
       g.restore();
       var url=cv.toDataURL('image/png');
-      setTimeout(function(){bnOn=false;render()},2500);
       cv.toBlob(function(b){
         var f=null;try{f=new File([b],(mode==='q'?'squat-calendar':'nosake-calendar')+'.png',{type:'image/png'})}catch(e){}
         var show=function(){shot=url;render()};
@@ -416,7 +414,7 @@ function render(){
   var tabs='';
   var btns=mode==='q'?'<div class="btns"><button class="bn" data-set="y"><span class="sqm" style="font-size:20px"></span>今日やった</button><button class="bd" data-set="x"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>やらなかった</button></div>':'<div class="btns"><button class="bn" data-set="n">'+ic('sun')+'今日はノー酒</button><button class="bd" data-set="d">'+ic('cup')+'飲んだ</button></div>';
   $app.setAttribute('data-theme',theme);$app.setAttribute('data-mode',mode);$app.style.setProperty('--sq',SQ);$app.style.setProperty('--wk',WK);
-  $app.innerHTML=tabs+'<div class="head"><h1>'+(mode==='q'?'スクワットカレンダー':'ノー酒カレンダー')+'</h1><button class="gear savb" data-save="1" aria-label="画面を保存"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.3-2h6l1.3 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg></button><button class="gear sqb" data-mode="1" aria-label="'+(mode==='q'?'ノー酒カレンダーへ':'スクワットカレンダーへ')+'">'+(mode==='q'?'<span style="color:#F59E0B;display:flex;font-size:22px">'+ic('sun')+'</span>':'<span class="sqm" style="color:#0F6F73;font-size:21px"></span>')+'</button><button class="gear" data-sopen="1" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>'+(A?stats(c)+calendar():calendar()+stats(c))+btns+modalHtml()+editHtml()+shotHtml()+settingsHtml();
+  $app.innerHTML=tabs+'<div class="head"><h1>'+(mode==='q'?'スクワットカレンダー':'ノー酒カレンダー')+'</h1><button class="gear savb" data-save="1" aria-label="画面を保存"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.3-2h6l1.3 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg></button><button class="gear sqb" data-mode="1" aria-label="'+(mode==='q'?'ノー酒カレンダーへ':'スクワットカレンダーへ')+'">'+(mode==='q'?'<span style="color:#F59E0B;display:flex;font-size:22px">'+ic('sun')+'</span>':'<span class="sqm" style="color:#0F6F73;font-size:21px"></span>')+'</button><button class="gear" data-sopen="1" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>'+(A?stats(c)+calendar():calendar()+stats(c))+btns+histHtml()+modalHtml()+editHtml()+shotHtml()+settingsHtml();
 }
 
 var down=null;
@@ -424,10 +422,14 @@ $app.addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY}})
 $app.addEventListener('pointerup',function(e){
   if(!down||Math.abs(e.clientX-down.x)>12||Math.abs(e.clientY-down.y)>12){down=null;return}
   down=null;
-  var t=e.target.closest('[data-save],[data-shclose],[data-st],[data-esave],[data-ex],[data-edel],[data-eclose],[data-mode],[data-sopen],[data-sask],[data-sclose],[data-gsave],[data-gdel],[data-gclose],[data-goal],[data-nav],[data-date],[data-set],[data-reset]');
+  var t=e.target.closest('[data-greset],[data-save],[data-shclose],[data-st],[data-esave],[data-ex],[data-edel],[data-eclose],[data-mode],[data-sopen],[data-sask],[data-sclose],[data-gsave],[data-gdel],[data-gclose],[data-goal],[data-nav],[data-date],[data-set],[data-reset]');
   if(!t)return;
   if(t.dataset.mode){mode=mode==='q'?'n':'q';save()}
-  else if(t.dataset.save){bnOn=true;render();requestAnimationFrame(function(){requestAnimationFrame(savePic)});return}
+  else if(t.dataset.greset){
+    var c0=calc();
+    if(S.goal&&c0.yen>=S.goal.amt){S.hist=S.hist||[];S.hist.unshift({d:T,name:S.goal.name,amt:S.goal.amt});S.base=c0.n;delete S.goal;save();modal=true}
+  }
+  else if(t.dataset.save){savePic();return}
   else if(t.dataset.shclose){if(t.classList.contains('ov')&&e.target!==t)return;shot=null}
   else if(t.dataset.st){var f=t.dataset.st.charAt(0),dl=t.dataset.st.indexOf('-')>0?-10:10;ev[f]=Math.max(0,ev[f]+dl)}
   else if(t.dataset.esave){
